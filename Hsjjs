@@ -1,0 +1,268 @@
+local HttpService = game:GetService("HttpService")
+local TeleportService = game:GetService("TeleportService")
+local Players = game:GetService("Players")
+
+-- ================= [ رابط قاعدة البيانات الموحد ] =================
+local FIREBASE_URL = "https://ahmed-2453f-default-rtdb.firebaseio.com/servers.json"
+-- ===================================================================
+
+local req = (syn and syn.request) or (http and http.request) or http_request or (fluxus and fluxus.request) or request
+
+-- قاعدة البيانات الشاملة لجميع أسماء البرين روت بدون أي نقصان
+local BrainrotDatabase = {
+    ["Bling Luming"] = true, ["Balloon Baboon"] = true, ["Puppetmaster"] = true, ["Fang Fang Draculang"] = true,
+    ["Cobra Gelato"] = true, ["Scorpi Inferni"] = true, ["Skooter Skelly"] = true, ["Money Money Cat"] = true,
+    ["Slushi Huski"] = true, ["Jacko Jakat"] = true, ["Co Co Co Sahur"] = true, ["Chicken Zombie"] = true,
+    ["Scarino Crowino"] = true, ["Arca Bros"] = true, ["Spooky Kart"] = true, ["Spooky Spooky Sahur"] = true,
+    ["Skul Skuli Skuli"] = true, ["Skelly and Coffy"] = true, ["Pum Pum Pum"] = true, ["Medusini and Demonini"] = true,
+    ["Spooketti Tualetti"] = true, ["Sammyni Spookyni"] = true, ["La Summer Grande"] = true, ["Zombie Bowl"] = true,
+    ["Plant Bros"] = true, ["Phoenix"] = true, ["Oni Oni Panda"] = true, ["Mummelo Bandello"] = true,
+    ["Mortaruga"] = true, ["Los Treaters"] = true, ["Grim Cheese"] = true, ["Flying Dutchman"] = true,
+    ["Fangaro Lupino"] = true, ["Dragon Skeletonini"] = true, ["Candi Corni"] = true, ["Boo Boo Rocket"] = true,
+    ["Bat-in-the-Box"] = true, ["Bananito Skelito"] = true, ["Penguino Pumpkino"] = true, ["Vampi Ribbitini"] = true,
+    ["Frostino Vampiro"] = true, ["Draculino"] = true, ["Lionello Casarello"] = true, ["Lavamanta"] = true,
+    ["Qamar Camelamp"] = true, ["Marino Submarino"] = true, ["Rockarino Rockara"] = true, ["Pin Pin Pengu"] = true,
+    ["Capibaro Celestino"] = true, ["Rexino Ramino"] = true, ["Ranito Pepito"] = true, ["Ski Ski Skunki"] = true,
+    ["Hydra Serpent"] = true, ["Zebrino Pianino"] = true, ["Los Dragons"] = true, ["Gold and Diamond"] = true,
+    ["Panda Popanda"] = true, ["La Craft Machine"] = true, ["Deputy Leopard"] = true, ["Chicli Chicla"] = true,
+    ["Hippo Jacuzzo"] = true, ["Pelican Pachetto"] = true, ["Koala Parabala"] = true, ["Puffino Builderino"] = true,
+    ["Gattino Hydrantino"] = true, ["Gub"] = true, ["Sir Mangus"] = true, ["Orchidox"] = true,
+    ["Syrup Samurai"] = true, ["Pop Pop Petalini"] = true, ["Motorino Bumbino"] = true, ["Honey Honey Narwhal"] = true,
+    ["Rosatops Triceratino"] = true, ["Beavo Potto"] = true, ["Bumbatron"] = true, ["Yetimatic"] = true,
+    ["Scorpino Coasterino"] = true, ["Queen Bee"] = true, ["S'more Serat"] = true, ["Sammyni Truckini"] = true,
+    ["Nachorilla"] = true, ["Burrito Bat"] = true, ["Tacoturbo Tacorito"] = true, ["Candini Fluffini"] = true,
+    ["Peschito Machito"] = true, ["Honey Honey Bear"] = true, ["La Fuse Machine"] = true, ["Polaroidini"] = true,
+    ["Pogo Pogo Penguin"] = true, ["Conetto Morsetto"] = true, ["Gelatina Volatina"] = true, ["Quackalena"] = true,
+    ["Tic Tic Ribbit"] = true, ["La Breakfast Combinasion"] = true, ["Los Losers"] = true, ["Noo my Resume"] = true,
+    ["Yess my Resume"] = true, ["Pipi Watermelon"] = true, ["Los Secret Combinasionas"] = true, ["Noo my Examen"] = true,
+    ["Examen Bros"] = true, ["Toro Españolo"] = true, ["Chicleteira Champeona"] = true, ["Yess my Examen"] = true,
+    ["Pizza and Ranch"] = true, ["Rubiko and Kubiko"] = true, ["Grabatron"] = true, ["Cangurato Gelato"] = true,
+    ["Noodle Noodle Poodle"] = true, ["Los Admins"] = true, ["Los Tictacs"] = true, ["Los Tangcitos"] = true,
+    ["Los Sigmas"] = true, ["Los Cornis"] = true, ["Moby Bros"] = true, ["Capitano Americano"] = true,
+    ["Esok Goala"] = true, ["Bufalino Boomberino"] = true, ["Var Var Var"] = true, ["4th Bros"] = true,
+    ["Hippo Golazo"] = true, ["Ref Ref Ref Sahur"] = true, ["Chicleteira Surfeiteira"] = true, ["Aquarino"] = true,
+    ["Gelato Lumacho"] = true, ["Flippo Marino"] = true, ["Lemonita Splashita"] = true, ["Venuspino"] = true,
+    ["Sand Sand Sand"] = true, ["Bearito Cabinito"] = true, ["Los Fruits"] = true, ["Frullato Framingo"] = true,
+    ["Girafini Raftini"] = true, ["Sushi Inu"] = true, ["Octoball"] = true, ["Rocketini Frostini"] = true,
+    ["Tortuginni Sandcastlini"] = true, ["Craburger"] = true, ["Kraken"] = true, ["Caylusaurus"] = true,
+    ["Steakini Fattini"] = true, ["Cola Cat"] = true, ["Tenini Ballini"] = true, ["Cocoteddy"] = true,
+    ["Dragon Aquanini"] = true, ["Coco and Mango"] = true, ["Sundrilla Sundae"] = true, ["Capitano Gullini"] = true,
+    ["Bombardiro Vaccariro"] = true, ["Ombrello Topolino"] = true, ["Aqua Dragon"] = true, ["Hydra Bunny"] = true,
+    ["Digi Narwhal"] = true, ["Pancake and Syrup"] = true, ["Arcadragon"] = true, ["Kalika Bros"] = true,
+    ["Duggy Bros"] = true, ["Los Chillis"] = true, ["Los Hackers"] = true, ["Quackini Snackini"] = true,
+    ["Rubrikiko"] = true, ["Hopilikalika Hopilikalako"] = true, ["Money Money Bros"] = true, ["La Easter Grande"] = true,
+    ["Gym Bros"] = true, ["Rico Dinero"] = true, ["Los Mariachis"] = true, ["Abyssaloco"] = true,
+    ["Globa Steppa"] = true, ["Churrito Bunnito"] = true, ["Camera Ramena"] = true, ["Baskito"] = true,
+    ["John Doe"] = true, ["Flipa Sandala"] = true, ["Futbolini Skatini"] = true, ["Los Bunitos"] = true,
+    ["Glaciator"] = true, ["Buho de Volto"] = true, ["Easter Easter Easter Sahur"] = true, ["Cash or Card"] = true,
+    ["Bananito"] = true, ["Strawberrita"] = true, ["Berryno"] = true, ["Pretzo Robo"] = true, ["Bunny Tralala"] = true,
+    ["Robo Grafito"] = true, ["Eggdin Egg Egg Dun"] = true, ["Lumaca Malefica"] = true, ["Lazy Ducky"] = true,
+    ["Trenotubo Axolotrico 9000"] = true, ["Pineaplino"] = true, ["Tartaruga Cisterna"] = true, ["Bee Loco"] = true,
+    ["Appelini"] = true, ["Vampira Cappucina"] = true, ["Orbi Mochi"] = true, ["Electro Quacko"] = true,
+    ["Spyder Elephant"] = true, ["Jelly Moby"] = true, ["Sammyni Cakini"] = true, ["Flancito"] = true,
+    ["La Anniversary Grande"] = true, ["Bunny and Eggy"] = true, ["Easter Bunny"] = true, ["Boppin Bunny"] = true,
+    ["Popcuru and Fizzuru"] = true, ["La Supreme Combinasion"] = true, ["Celestial Pegasus"] = true, ["Love Love Bear"] = true,
+    ["Hydra Dragon Cannelloni"] = true, ["Rosey and Teddy"] = true, ["Meowl"] = true, ["Griffin"] = true,
+    ["Skibidi Toilet"] = true, ["Dragon Gingerini"] = true, ["Los Amigos"] = true, ["La Secret Combinasion"] = true,
+    ["Reinito Sleighito"] = true, ["Los Sekolahs"] = true, ["La Casa Boo"] = true, ["Foxini Lanternini"] = true,
+    ["Signore Carapace"] = true, ["Fortunu and Cashuru"] = true, ["Cooki and Milki"] = true, ["Ketupat Bros"] = true,
+    ["La Food Combinasion"] = true, ["Sammyni Fattini"] = true, ["La Ginger Sekolah"] = true, ["Ginger Gerat"] = true,
+    ["Fragrama and Chocrama"] = true, ["Spooky and Pumpky"] = true, ["Spaghetti Tualetti"] = true, ["Festive 67"] = true,
+    ["Los Spaghettis"] = true, ["Elefanto Frigo"] = true, ["Tirilikalika Tirilikalako"] = true, ["Nacho Spyder"] = true,
+    ["Jolly Jolly Sahur"] = true, ["Swaggy Bros"] = true, ["Antonio"] = true, ["La Romantic Grande"] = true,
+    ["Rosetti Tualetti"] = true, ["La Lucky Grande"] = true, ["Cloverat Clapat"] = true, ["Gold Gold Gold"] = true,
+    ["Dug dug dug"] = true, ["La Taco Combinasion"] = true, ["Lovin Rose"] = true, ["W or L"] = true,
+    ["Los Primos"] = true, ["Los Puggies"] = true, ["La Jolly Grande"] = true, ["Orcaledon"] = true,
+    ["Los Tacoritas"] = true, ["Eviledon"] = true, ["Gobblino Uniciclino"] = true, ["Los Cupids"] = true,
+    ["Tuff Toucan"] = true, ["Money Money Reindeer"] = true, ["Esok Sekolah"] = true, ["Chipso and Queso"] = true,
+    ["La Spooky Grande"] = true, ["Chillin Chili"] = true, ["Mieteteira Bicicleteira"] = true, ["Tralaledon"] = true,
+    ["Los 67"] = true, ["Bacuru and Egguru"] = true, ["Los Jolly Combinasionas"] = true, ["Los Candies"] = true,
+    ["Celularcini Viciosini"] = true, ["Los Spooky Combinasionas"] = true, ["La Extinct Grande"] = true, ["Los Bros"] = true,
+    ["Cigno Fulgoro"] = true, ["Los Mobilis"] = true, ["Los Hotspotsitos"] = true, ["Los Sweethearts"] = true,
+    ["Las Sis"] = true, ["Chicleteira Cupideira"] = true, ["Snailo Clovero"] = true, ["Tacorita Bicicleta"] = true,
+    ["Fishino Clownino"] = true, ["Los Planitos"] = true, ["Chicleteira Noelteira"] = true, ["Spinny Hammy"] = true,
+    ["Swag Soda"] = true, ["Noo my Gold"] = true, ["Chimnino"] = true, ["Noo my Heart"] = true,
+    ["Los 25"] = true, ["Mariachi Corazoni"] = true, ["Donkeyturbo Express"] = true, ["Tacorillo Crocodillo"] = true,
+    ["Los Burritos"] = true, ["Los Combinasionas"] = true, ["Los Chicleteiras"] = true, ["Guest 666"] = true,
+    ["Rang Ring Bus"] = true, ["Los Mi Gatitos"] = true, ["Noo my Eggs"] = true, ["67"] = true,
+    ["Serafinna Medusella"] = true, ["Noo my Present"] = true, ["Los Nooo My Hotspotsitos"] = true, ["Arcadopus"] = true,
+    ["Quesadillo Vampiro"] = true, ["Burrito Bandito"] = true, ["Luck Luck Luck Sahur"] = true, ["Chill Puppy"] = true,
+    ["Granny"] = true, ["Cupid Hotspot"] = true, ["Brunito Marsito"] = true, ["Noo my Candy"] = true,
+    ["Eid Eid Eid Sahur"] = true, ["Los Quesadillas"] = true, ["Quesadilla Crocodila"] = true, ["Bunito Bunito Spinito"] = true,
+    ["Santa Hotspot"] = true, ["Ho Ho Ho Sahur"] = true, ["Cupid Cupid Sahur"] = true, ["Telemorte"] = true,
+    ["Horegini Boom"] = true, ["Mi Gatito"] = true, ["Naughty Naughty"] = true, ["Pot Pumpkin"] = true,
+    ["Pot Hotspot"] = true, ["Bunnyman"] = true, ["Pirulitoita Bicicleteira"] = true, ["Nooo My Hotspot"] = true,
+    ["Bunny Bunny Bunny Sahur"] = true, ["La Sahur Combinasion"] = true, ["25"] = true, ["Los Jobcitos"] = true,
+    ["List List List Sahur"] = true, ["Giftini Spyderini"] = true, ["Perrito Burrito"] = true, ["Love Love Love Sahur"] = true,
+    ["La Vacca Lepre Lepreino"] = true, ["Los Cucarachas"] = true, ["Tung Tung Tung Sahur"] = true, ["Cuadramat and Pakrahmatmamat"] = true,
+    ["Please my Present"] = true, ["Coffin Tung Tung Tung Sahur"] = true, ["1x1x1x1"] = true, ["La Vacca Jacko Linterino"] = true,
+    ["Paradiso Axolottino"] = true, ["Los Karkeritos"] = true, ["Las Vaquitas Saturnitas"] = true, ["Los Trios"] = true,
+    ["Santteo"] = true, ["Karker Sahur"] = true, ["Triplito Tralaleritos"] = true, ["Trickolino"] = true,
+    ["Buntteo"] = true, ["Extinct Matteo"] = true, ["Zombie Tralala"] = true, ["Reindeer Tralala"] = true,
+    ["Pumpkini Spyderini"] = true, ["Frankentteo"] = true, ["La Vacca Prese Presente"] = true, ["Rocco Disco"] = true,
+    ["La Karkerkar Combinasion"] = true, ["Dul Dul Dul"] = true, ["Extinct Tralalero"] = true, ["Vulturino Skeletono"] = true,
+    ["Guerriro Digitale"] = true, ["Los Spyderinis"] = true, ["La Cucaracha"] = true, ["Trenostruzzo Turbo 4000"] = true,
+    ["Fragola La La La"] = true, ["Torrtuginni Dragonfrutini"] = true, ["Los Tortus"] = true, ["Boatito Auratito"] = true,
+    ["Blackhole Goat"] = true, ["Agarrini la Palini"] = true, ["Bisonte Giuppitere"] = true, ["Karkerkar Kurkur"] = true,
+    ["Sammyni Spyderini"] = true, ["Los Matteos"] = true, ["Dragon Cannelloni"] = true, ["Jackorilla"] = true,
+    ["Chachechi"] = true, ["Cerberus"] = true, ["Ketchuru and Musturu"] = true, ["Ventoliero Pavonero"] = true,
+    ["Ketupat Kepat"] = true, ["Money Money Puggy"] = true, ["Lavadorito Spinito"] = true, ["Burguro And Fryuro"] = true,
+    ["Capitano Moby"] = true, ["Tang Tang Keletang"] = true, ["Tictac Sahur"] = true, ["Garama and Madundung"] = true,
+    ["La Grande Combinasion"] = true, ["GOAT"] = true, ["Graipuss Medussi"] = true, ["Chicleteira Bicicleteira"] = true,
+    ["Job Job Job Sahur"] = true, ["Nuclearo Dinossauro"] = true, ["To to to Sahur"] = true, ["Fishboard"] = true,
+    ["Chicleteirina Bicicleteirina"] = true, ["DJ Panda"] = true, ["Noo La Polizia"] = true, ["Dolphini Jetskini"] = true,
+    ["La Vacca Saturno Saturnita"] = true, ["Karkerheart Luvkur"] = true, ["Los Tralaleritos"] = true, ["Dumborino Miracello"] = true,
+    ["Clovkur Kurkur"] = true, ["Las Tralaleritas"] = true, ["Pop Pop Sahur"] = true, ["Belula Beluga"] = true,
+    ["Bombardini Tortinii"] = true, ["Brasilini Berimbini"] = true, ["Cocoa Assassino"] = true, ["Krupuk Pagi Pagi"] = true,
+    ["Tentacolo Tecnico"] = true, ["Ginger Cisterna"] = true, ["Patteo"] = true, ["Pandanini Frostini"] = true,
+    ["Skull Skull Skull"] = true, ["Mastodontico Telepiedone"] = true, ["Los Gattitos"] = true, ["Piccionetta Machina"] = true,
+    ["Luv Luv Luv"] = true, ["Bambu Bambu Sahur"] = true, ["Cappuccino Clownino"] = true, ["Chrismasmamat"] = true,
+    ["Anpali Babel"] = true, ["Astrolero Cervalero"] = true, ["Boba Panda"] = true, ["Tootini Shrimpini"] = true,
+    ["Los Tipi Tacos"] = true, ["Buho de Noelo"] = true, ["Frio Ninja"] = true, ["Ginger Globo"] = true,
+    ["Granchiello Spiritell"] = true, ["Crabbo Limonetta"] = true, ["Squalanana"] = true, ["Snailenzo"] = true,
+    ["Yeti Claus"] = true, ["Brr es Teh Patipum"] = true, ["Mummy Ambalabu"] = true, ["Ballerina Peppermintina"] = true,
+    ["Los Bombinitos"] = true, ["Pakrahmatmatina"] = true, ["Los Tungtungtungcitos"] = true, ["Corn Corn Corn Sahur"] = true,
+    ["Bulbito Bandito Traktorito"] = true, ["Los Orcalitos"] = true, ["Orcalita Orcala"] = true, ["Divino Platypio"] = true,
+    ["Orcalero Orcala"] = true, ["Los Chihuaninis"] = true, ["Capi Taco"] = true, ["Gattito Tacoto"] = true,
+    ["Urubini Flamenguini"] = true, ["Las Capuchinas"] = true, ["Jacko Jack Jack"] = true, ["Espresso Signora"] = true,
+    ["Tigroligre Frutonni"] = true, ["Chihuanini Taconini"] = true, ["Los Crocodillitos"] = true, ["Unclito Samito"] = true,
+    ["Alessio"] = true, ["Extinct Ballerina"] = true, ["Tipi Topi Taco"] = true, ["Matteo"] = true,
+    ["Tukanno Bananno"] = true, ["Money Money Man"] = true, ["Trenostruzzo Turbo 3000"] = true, ["Ballerino Lololo"] = true,
+    ["Tralalita Tralala"] = true, ["Trippi Troppi Troppa Trippa"] = true, ["Piccione Macchina"] = true, ["Pakrahmatmamat"] = true,
+    ["Gattatino Nyanino"] = true, ["Tractoro Dinosauro"] = true, ["Cacasito Satalito"] = true, ["Aquanaut"] = true,
+    ["Cocofanto Elefanto"] = true, ["Odin Din Din Dun"] = true, ["Girafa Celestre"] = true, ["Fizzy Soda"] = true,
+    ["Jacko Spaventosa"] = true, ["Tralalero Tralala"] = true, ["Bananito Bandito"] = true, ["Tree Tree Tree Sahur"] = true,
+    ["Berenjello Angello"] = true, ["Los Noobinis"] = true, ["Rhino Helicopterino"] = true, ["Centrucci Nuclucci"] = true,
+    ["Magi Ribbitini"] = true, ["Carrotini Brainini"] = true, ["Jingle Jingle Sahur"] = true, ["Spongini Quackini"] = true,
+    ["Harpuccino"] = true, ["Carloo"] = true, ["Ganganzelli Trulala"] = true, ["Tob Tobi Tobi"] = true,
+    ["Spioniro Golubiro"] = true, ["Gorillo Subwoofero"] = true, ["Toiletto Focaccino"] = true, ["Tigrilini Watermelini"] = true,
+    ["Brutto Gialutto"] = true, ["Zibra Zubra Zibralini"] = true, ["Cachorrito Melonito"] = true, ["Stoppo Luminino"] = true,
+    ["Avocadorilla"] = true, ["Rhino Toasterino"] = true, ["Cavallo Virtuoso"] = true, ["Orangutini Ananassini"] = true,
+    ["Lerulerulerule"] = true, ["Te Te Te Sahur"] = true, ["Bombombini Gusini"] = true, ["Gorillo Watermelondrillo"] = true,
+    ["Tracoducotulu Delapeladustuz"] = true
+}
+
+local ItemToggles = {}
+for name, _ in pairs(BrainrotDatabase) do
+    ItemToggles[name] = true
+end
+
+if game.CoreGui:FindFirstChild("AhmedFinderGUI") then
+    game.CoreGui.AhmedFinderGUI:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "AhmedFinderGUI"
+
+-- الزر العائم
+local FloatingBtn = Instance.new("TextButton", ScreenGui)
+FloatingBtn.Size = UDim2.new(0, 65, 0, 65)
+FloatingBtn.Position = UDim2.new(1, -75, 0.4, 0)
+FloatingBtn.Text = "Ahmed\nFind"
+FloatingBtn.Font = Enum.Font.GothamBold
+FloatingBtn.TextSize = 11
+FloatingBtn.BackgroundColor3 = Color3.fromRGB(0, 140, 255)
+FloatingBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+FloatingBtn.Visible = false
+Instance.new("UICorner", FloatingBtn).CornerRadius = UDim.new(1, 0)
+
+-- الواجهة الرئيسية
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 680, 0, 420)
+MainFrame.Position = UDim2.new(0.5, -340, 0.5, -210)
+MainFrame.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
+
+-- خلفية متحركة
+local BgGradient = Instance.new("UIGradient", MainFrame)
+BgGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(0.33, Color3.fromRGB(20, 20, 20)),
+    ColorSequenceKeypoint.new(0.66, Color3.fromRGB(255, 50, 50)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 140, 255))
+})
+
+task.spawn(function()
+    while task.wait() do
+        if not ScreenGui.Parent then break end
+        local rot = BgGradient.Rotation + 1
+        if rot >= 360 then rot = 0 end
+        BgGradient.Rotation = rot
+    end
+end)
+
+-- الشريط العلوي
+local TopBar = Instance.new("Frame", MainFrame)
+TopBar.Size = UDim2.new(1, 0, 0, 45)
+TopBar.BackgroundColor3 = Color3.fromRGB(25, 28, 36)
+TopBar.BackgroundTransparency = 0.3
+TopBar.BorderSizePixel = 0
+Instance.new("UICorner", TopBar).CornerRadius = UDim.new(0, 8)
+
+local Title = Instance.new("TextLabel", TopBar)
+Title.Size = UDim2.new(0, 150, 1, 0)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.Text = "Ahmed Finder"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 15
+Title.BackgroundTransparency = 1
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+local HideBtn = Instance.new("TextButton", TopBar)
+HideBtn.Size = UDim2.new(0, 30, 0, 30)
+HideBtn.Position = UDim2.new(1, -40, 0, 7)
+HideBtn.Text = "_"
+HideBtn.Font = Enum.Font.GothamBold
+HideBtn.TextSize = 16
+HideBtn.BackgroundColor3 = Color3.fromRGB(50, 55, 70)
+HideBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+Instance.new("UICorner", HideBtn).CornerRadius = UDim.new(0, 6)
+
+HideBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    FloatingBtn.Visible = true
+end)
+
+FloatingBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = true
+    FloatingBtn.Visible = false
+end)
+
+local AutoJoinEnabled = false
+local AutoJoinBtn = Instance.new("TextButton", TopBar)
+AutoJoinBtn.Size = UDim2.new(0, 95, 0, 26)
+AutoJoinBtn.Position = UDim2.new(0, 200, 0, 10)
+AutoJoinBtn.Text = "Auto Join: OFF"
+AutoJoinBtn.Font = Enum.Font.GothamBold
+AutoJoinBtn.TextSize = 11
+AutoJoinBtn.BackgroundColor3 = Color3.fromRGB(45, 50, 65)
+AutoJoinBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+Instance.new("UICorner", AutoJoinBtn).CornerRadius = UDim.new(0, 6)
+
+AutoJoinBtn.MouseButton1Click:Connect(function()
+    AutoJoinEnabled = not AutoJoinEnabled
+    AutoJoinBtn.Text = AutoJoinEnabled and "Auto Join: ON" or "Auto Join: OFF"
+    AutoJoinBtn.TextColor3 = AutoJoinEnabled and Color3.fromRGB(100, 255, 100) or Color3.fromRGB(255, 100, 100)
+    AutoJoinBtn.BackgroundColor3 = AutoJoinEnabled and Color3.fromRGB(0, 120, 60) or Color3.fromRGB(45, 50, 65)
+end)
+
+local SpamQueueEnabled = false
+local QueueBtn = Instance.new("TextButton", TopBar)
+QueueBtn.Size = UDim2.new(0, 85, 0, 26)
+QueueBtn.Position = UDim2.new(0, 305, 0, 10)
+QueueBtn.Text = "Queue: OFF"
+QueueBtn.Font = Enum.Font.GothamBold
+QueueBtn.TextSize = 11
+QueueBtn.BackgroundColor3 = Color3.fromRGB(45, 50, 65)
+QueueBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+Instance.new("UICorner", QueueBtn).CornerRadius = UDim.new(0, 6)
+
+QueueBtn.MouseButton1Click:Connect(function()
+    SpamQueueEnabled = not SpamQueueEnabled
+    QueueBtn.Text = SpamQueueEnabled and "Queue: ON" or "Queue: OFF"
+    QueueBtn.TextColor3 = SpamQueueEnabled and Color3.fromRGB(100, 255, 100) or Color3.fromRGB(255, 100, 100)
+    QueueBtn.BackgroundColor3
